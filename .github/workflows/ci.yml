@@ -76,7 +76,7 @@ jobs:
         with:
           virtualenvs-create: true
           virtualenvs-in-project: true
-          version: 1.6.1
+          version: 2.5.1
 
       #----------------------------------------------
       #       Check Poetry version
