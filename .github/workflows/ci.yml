@@ -62,13 +62,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libpq-dev postgresql postgresql-contrib
 
-      - name: Install PostgreSQL (macOS)
+      - name: Install PostgreSQL client dependencies (macOS)
         if: matrix.os == 'macos-latest'
         run: |
-          brew install postgresql@14
-          brew link --force postgresql@14
-          export PATH="/usr/local/opt/postgresql@14/bin:$PATH"
-          echo 'export PATH="/usr/local/opt/postgresql@14/bin:$PATH"' >> ~/.bash_profile
+          brew install libpq
+          echo "$(brew --prefix libpq)/bin" >> "$GITHUB_PATH"
 
       #----------------------------------------------
       #  -----  install & configure poetry  -----
