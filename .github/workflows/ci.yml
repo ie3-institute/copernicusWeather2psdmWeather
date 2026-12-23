@@ -13,14 +13,14 @@ jobs:
       #----------------------------------------------
       #       check-out repo and set-up python
       #----------------------------------------------
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
             python-version: '3.12'
       #----------------------------------------------
       #        load pip cache if cache exists
       #----------------------------------------------
-      - uses: actions/cache@v3
+      - uses: actions/cache@v5
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip
@@ -32,7 +32,7 @@ jobs:
       - run: |
             flake8 . --count --show-source --statistics
             black . --check
-            isort .
+            isort . --check
 
   test:
     needs: linting
@@ -47,10 +47,10 @@ jobs:
       #       check-out repo and set-up python
       #----------------------------------------------
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Set up python ${{ matrix.python-version }}
         id: setup-python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       #----------------------------------------------
@@ -62,13 +62,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libpq-dev postgresql postgresql-contrib
 
-      - name: Install PostgreSQL (macOS)
+      - name: Install PostgreSQL client dependencies (macOS)
         if: matrix.os == 'macos-latest'
         run: |
-          brew install postgresql@14
-          brew link --force postgresql@14
-          export PATH="/usr/local/opt/postgresql@14/bin:$PATH"
-          echo 'export PATH="/usr/local/opt/postgresql@14/bin:$PATH"' >> ~/.bash_profile
+          brew install libpq
+          echo "$(brew --prefix libpq)/bin" >> "$GITHUB_PATH"
 
       #----------------------------------------------
       #  -----  install & configure poetry  -----
@@ -78,7 +76,7 @@ jobs:
         with:
           virtualenvs-create: true
           virtualenvs-in-project: true
-          version: 1.6.1
+          version: 2.5.1
 
       #----------------------------------------------
       #       Check Poetry version
@@ -91,7 +89,7 @@ jobs:
       #----------------------------------------------
       - name: Load cached venv
         id: cached-poetry-dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .venv
           key: venv-${{ runner.os }}-${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('**/poetry.lock') }}
